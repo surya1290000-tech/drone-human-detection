@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Live Camera{% endblock %}
+{% block page_title %}<i class="fas fa-camera"></i> LIVE CAMERA FEED{% endblock %}
+{% block content %}
+<div class="live-layout">
+    <div class="live-main">
+        <div class="panel-header">
+            <span><i class="fas fa-broadcast-tower"></i> REAL-TIME DETECTION FEED</span>
+            <div class="live-indicator" id="live-indicator">
+                <span class="live-dot"></span> OFFLINE
+            </div>
+        </div>
+        <div class="camera-frame" id="camera-frame">
+            <div class="cam-placeholder" id="cam-placeholder">
+                <i class="fas fa-camera-slash"></i>
+                <p>CAMERA INACTIVE</p>
+                <small>Click START CAMERA to begin</small>
+            </div>
+            <img id="live-feed" src="" alt="Live Feed" style="display:none; width:100%; border-radius:4px;">
+        </div>
+        <div class="camera-controls">
+            <button class="cam-btn start" id="start-btn" onclick="startCamera()">
+                <i class="fas fa-play"></i> START CAMERA
+            </button>
+            <button class="cam-btn stop" id="stop-btn" onclick="stopCamera()" style="display:none">
+                <i class="fas fa-stop"></i> STOP CAMERA
+            </button>
+        </div>
+    </div>
+
+    <div class="live-sidebar">
+        <div class="panel-header"><i class="fas fa-info-circle"></i> DETECTION INFO</div>
+        <div class="info-items">
+            <div class="info-item">
+                <div class="info-label">STATUS</div>
+                <div class="info-val" id="cam-status">OFFLINE</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">MODEL</div>
+                <div class="info-val">YOLOv8</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">CONFIDENCE</div>
+                <div class="info-val">35%+</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">SOURCE</div>
+                <div class="info-val">WEBCAM</div>
+            </div>
+        </div>
+
+        <div class="cam-tips">
+            <div class="panel-header"><i class="fas fa-lightbulb"></i> TIPS</div>
+            <ul>
+                <li><i class="fas fa-check"></i> Ensure camera is connected</li>
+                <li><i class="fas fa-check"></i> Allow browser camera access</li>
+                <li><i class="fas fa-check"></i> Good lighting improves detection</li>
+                <li><i class="fas fa-check"></i> Keep subject in frame center</li>
+            </ul>
+        </div>
+
+        <div class="dataset-info">
+            <div class="panel-header"><i class="fas fa-database"></i> DATASET INFO</div>
+            <p>This system can be trained with the <strong>Roboflow Drone Human Detection</strong> dataset from Kaggle.</p>
+            <p>Place <code>best.pt</code> in the <code>models/</code> folder for improved drone detection.</p>
+            <a href="https://www.kaggle.com/datasets/roboflow/drone-human-detection" target="_blank" class="dataset-link">
+                <i class="fas fa-external-link-alt"></i> View Dataset
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let cameraActive = false;
+
+function startCamera() {
+    document.getElementById('live-feed').src = '/video_feed';
+    document.getElementById('live-feed').style.display = 'block';
+    document.getElementById('cam-placeholder').style.display = 'none';
+    document.getElementById('start-btn').style.display = 'none';
+    document.getElementById('stop-btn').style.display = 'inline-flex';
+    document.getElementById('live-indicator').innerHTML = '<span class="live-dot active"></span> LIVE';
+    document.getElementById('live-indicator').classList.add('active');
+    document.getElementById('cam-status').textContent = 'ACTIVE';
+    document.getElementById('cam-status').style.color = '#00ff64';
+    cameraActive = true;
+}
+
+function stopCamera() {
+    fetch('/stop_camera', {method:'POST'});
+    document.getElementById('live-feed').src = '';
+    document.getElementById('live-feed').style.display = 'none';
+    document.getElementById('cam-placeholder').style.display = 'flex';
+    document.getElementById('start-btn').style.display = 'inline-flex';
+    document.getElementById('stop-btn').style.display = 'none';
+    document.getElementById('live-indicator').innerHTML = '<span class="live-dot"></span> OFFLINE';
+    document.getElementById('live-indicator').classList.remove('active');
+    document.getElementById('cam-status').textContent = 'OFFLINE';
+    document.getElementById('cam-status').style.color = '';
+    cameraActive = false;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Image Detection{% endblock %}
+{% block page_title %}<i class="fas fa-image"></i> IMAGE DETECTION MODULE{% endblock %}
+{% block content %}
+<div class="detection-layout">
+    <div class="upload-panel">
+        <div class="panel-header"><i class="fas fa-upload"></i> UPLOAD DRONE IMAGE</div>
+        <form method="POST" enctype="multipart/form-data" id="upload-form">
+            <div class="drop-zone" id="drop-zone">
+                <div class="drop-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                <div class="drop-text">DRAG & DROP IMAGE</div>
+                <div class="drop-sub">or click to browse</div>
+                <div class="drop-formats">PNG · JPG · JPEG · BMP · WEBP</div>
+                <input type="file" name="image" id="image-input" accept="image/*" style="display:none">
+            </div>
+            <div class="preview-area" id="preview-area" style="display:none">
+                <img id="preview-img" src="" alt="Preview">
+                <div class="preview-info" id="preview-info"></div>
+            </div>
+            <button type="submit" class="detect-btn" id="detect-btn">
+                <i class="fas fa-search"></i> DETECT HUMANS
+            </button>
+        </form>
+    </div>
+
+    {% if result %}
+    <div class="results-panel">
+        <div class="panel-header"><i class="fas fa-bullseye"></i> DETECTION RESULTS</div>
+        <div class="result-count-banner {% if result.humans > 0 %}detected{% else %}none{% endif %}">
+            <i class="fas fa-{% if result.humans > 0 %}users{% else %}user-slash{% endif %}"></i>
+            <span class="count-num">{{ result.humans }}</span>
+            <span class="count-label">HUMAN{% if result.humans != 1 %}S{% endif %} DETECTED</span>
+        </div>
+        <div class="image-compare">
+            <div class="img-panel">
+                <div class="img-label">ORIGINAL</div>
+                <img src="{{ url_for('static', filename=result.original.replace('static/', '')) }}" alt="Original">
+            </div>
+            <div class="img-panel">
+                <div class="img-label">DETECTED</div>
+                <img src="{{ url_for('static', filename=result.detected.replace('static/', '')) }}" alt="Detected">
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="placeholder-panel">
+        <div class="placeholder-content">
+            <i class="fas fa-crosshairs"></i>
+            <h3>AWAITING TARGET</h3>
+            <p>Upload a drone image to begin human detection analysis</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="loading-overlay" id="loading" style="display:none">
+    <div class="loading-box">
+        <div class="radar-spin"></div>
+        <div class="loading-text">ANALYZING IMAGE...</div>
+        <div class="loading-sub">Running YOLOv8 inference</div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('image-input');
+const previewArea = document.getElementById('preview-area');
+const previewImg = document.getElementById('preview-img');
+const form = document.getElementById('upload-form');
+const loading = document.getElementById('loading');
+
+dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) { fileInput.files = e.dataTransfer.files; showPreview(file); }
+});
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) showPreview(fileInput.files[0]); });
+
+function showPreview(file) {
+    const reader = new FileReader();
+    reader.onload = e => {
+        previewImg.src = e.target.result;
+        previewArea.style.display = 'block';
+        dropZone.style.display = 'none';
+        document.getElementById('preview-info').textContent = file.name + ' (' + (file.size/1024).toFixed(1) + ' KB)';
+    };
+    reader.readAsDataURL(file);
+}
+
+form.addEventListener('submit', () => { loading.style.display = 'flex'; });
+</script>
+{% endblock %}

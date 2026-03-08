@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Login — Drone Detection System{% endblock %}
+{% block auth_content %}
+<div class="login-container">
+    <div class="login-bg">
+        <div class="grid-overlay"></div>
+        <div class="scan-beam"></div>
+    </div>
+    <div class="login-card">
+        <div class="login-header">
+            <div class="heli-icon"><i class="fas fa-helicopter"></i></div>
+            <h1>DRONE DETECTION</h1>
+            <p>HUMAN SURVEILLANCE SYSTEM</p>
+            <div class="login-badge">CLASSIFIED ACCESS</div>
+        </div>
+        {% if error %}
+        <div class="alert-error"><i class="fas fa-exclamation-triangle"></i> {{ error }}</div>
+        {% endif %}
+        <form method="POST" class="login-form">
+            <div class="input-group">
+                <label><i class="fas fa-user"></i> OPERATOR ID</label>
+                <input type="text" name="username" placeholder="Enter username" required autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-lock"></i> ACCESS CODE</label>
+                <input type="password" name="password" placeholder="Enter password" required>
+            </div>
+            <button type="submit" class="login-btn">
+                <span>AUTHENTICATE</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </form>
+        <div class="login-hint">Default: admin / admin</div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+Place your custom trained YOLO model here.
+
+File name: best.pt
+
+How to get it:
+1. Download dataset from https://www.kaggle.com/datasets/roboflow/drone-human-detection
+2. Train: yolo task=detect mode=train model=yolov8n.pt data=data.yaml epochs=50
+3. Copy runs/detect/train/weights/best.pt to this folder
+
+If no model is placed here, the app will use the standard YOLOv8n model (detects persons from COCO dataset).

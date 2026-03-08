@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Drone Detection{% endblock %}
+{% block page_title %}<i class="fas fa-tachometer-alt"></i> MISSION DASHBOARD{% endblock %}
+{% block content %}
+<div class="dashboard-grid">
+    <div class="stat-card" data-color="green">
+        <div class="stat-icon"><i class="fas fa-image"></i></div>
+        <div class="stat-info">
+            <div class="stat-value" id="total-images">{{ stats.total_images }}</div>
+            <div class="stat-label">IMAGES ANALYZED</div>
+        </div>
+        <div class="stat-glow green"></div>
+    </div>
+    <div class="stat-card" data-color="blue">
+        <div class="stat-icon"><i class="fas fa-video"></i></div>
+        <div class="stat-info">
+            <div class="stat-value" id="total-videos">{{ stats.total_videos }}</div>
+            <div class="stat-label">VIDEOS PROCESSED</div>
+        </div>
+        <div class="stat-glow blue"></div>
+    </div>
+    <div class="stat-card" data-color="orange">
+        <div class="stat-icon"><i class="fas fa-users"></i></div>
+        <div class="stat-info">
+            <div class="stat-value" id="total-humans">{{ stats.total_humans_detected }}</div>
+            <div class="stat-label">HUMANS DETECTED</div>
+        </div>
+        <div class="stat-glow orange"></div>
+    </div>
+    <div class="stat-card" data-color="red">
+        <div class="stat-icon"><i class="fas fa-brain"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">YOLOv8</div>
+            <div class="stat-label">AI ENGINE ACTIVE</div>
+        </div>
+        <div class="stat-glow red"></div>
+    </div>
+</div>
+
+<div class="dashboard-bottom">
+    <div class="module-cards">
+        <a href="{{ url_for('image_detection') }}" class="module-card">
+            <div class="module-icon"><i class="fas fa-image"></i></div>
+            <div class="module-info">
+                <h3>IMAGE DETECTION</h3>
+                <p>Upload drone images to detect and count humans using AI</p>
+            </div>
+            <div class="module-arrow"><i class="fas fa-arrow-right"></i></div>
+        </a>
+        <a href="{{ url_for('video_detection') }}" class="module-card">
+            <div class="module-icon"><i class="fas fa-film"></i></div>
+            <div class="module-info">
+                <h3>VIDEO DETECTION</h3>
+                <p>Process drone footage frame-by-frame for human tracking</p>
+            </div>
+            <div class="module-arrow"><i class="fas fa-arrow-right"></i></div>
+        </a>
+        <a href="{{ url_for('live_camera') }}" class="module-card">
+            <div class="module-icon"><i class="fas fa-camera"></i></div>
+            <div class="module-info">
+                <h3>LIVE CAMERA</h3>
+                <p>Real-time camera feed with instant human detection</p>
+            </div>
+            <div class="module-arrow"><i class="fas fa-arrow-right"></i></div>
+        </a>
+    </div>
+
+    <div class="recent-panel">
+        <div class="panel-header"><i class="fas fa-history"></i> RECENT DETECTIONS</div>
+        <div class="recent-list" id="recent-list">
+            {% if stats.recent_detections %}
+                {% for d in stats.recent_detections %}
+                <div class="recent-item">
+                    <div class="recent-type {% if d.type == 'Image' %}type-img{% else %}type-vid{% endif %}">
+                        <i class="fas fa-{% if d.type == 'Image' %}image{% else %}video{% endif %}"></i>
+                    </div>
+                    <div class="recent-details">
+                        <div class="recent-file">{{ d.filename[:30] }}...</div>
+                        <div class="recent-meta">{{ d.time }}</div>
+                    </div>
+                    <div class="recent-count">{{ d.humans }} <span>humans</span></div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="no-detections"><i class="fas fa-satellite-dish"></i><br>No detections yet. Upload media to begin.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+setInterval(() => {
+    fetch('/api/stats').then(r => r.json()).then(d => {
+        document.getElementById('total-images').textContent = d.total_images;
+        document.getElementById('total-videos').textContent = d.total_videos;
+        document.getElementById('total-humans').textContent = d.total_humans_detected;
+    });
+}, 3000);
+</script>
+{% endblock %}

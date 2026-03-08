@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Drone Detection System{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    {% if session.get('logged_in') %}
+    <div class="scanline"></div>
+    <nav class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon"><i class="fas fa-drone-alt"></i><i class="fas fa-helicopter"></i></div>
+            <div class="logo-text">
+                <span class="logo-main">DRONE</span>
+                <span class="logo-sub">DETECTION SYS</span>
+            </div>
+        </div>
+        <div class="sidebar-status">
+            <span class="status-dot"></span>
+            <span>SYSTEM ONLINE</span>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <i class="fas fa-tachometer-alt"></i><span>Dashboard</span>
+            </a></li>
+            <li><a href="{{ url_for('image_detection') }}" class="nav-link {% if request.endpoint == 'image_detection' %}active{% endif %}">
+                <i class="fas fa-image"></i><span>Image Detection</span>
+            </a></li>
+            <li><a href="{{ url_for('video_detection') }}" class="nav-link {% if request.endpoint == 'video_detection' %}active{% endif %}">
+                <i class="fas fa-video"></i><span>Video Detection</span>
+            </a></li>
+            <li><a href="{{ url_for('live_camera') }}" class="nav-link {% if request.endpoint == 'live_camera' %}active{% endif %}">
+                <i class="fas fa-camera"></i><span>Live Camera</span>
+            </a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <i class="fas fa-user-shield"></i>
+                <span>{{ session.get('username', 'Admin') | upper }}</span>
+            </div>
+            <a href="{{ url_for('logout') }}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+    <div class="main-content">
+        <div class="topbar">
+            <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+            <div class="topbar-right">
+                <div class="time-display" id="clock"></div>
+                <div class="coord-display"><i class="fas fa-satellite"></i> GPS ACTIVE</div>
+            </div>
+        </div>
+        <div class="page-content">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+    {% else %}
+        {% block auth_content %}{% endblock %}
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
